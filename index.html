@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D-Lounge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15141c);--card:light-dark(#f6f5f2,#211f2b);--line:light-dark(#e4e1da,#34313f);--ink:light-dark(#1c1b2e,#f1efe8);--mut:light-dark(#5f5c6b,#aaa6b8);--sun:#ffcf3d;--sunk:#1c1b2e;--acc:light-dark(#e8461f,#ff7a55)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:700;background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+textarea{min-height:88px;resize:vertical}
+.mut{color:var(--mut);font-size:14px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--sun);color:var(--sunk)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}
+.brand{font-family:"Do Hyeon";font-size:26px}
+.who{font-size:14px;font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;padding:28px 0 0}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{margin:10px 0 0;font-size:17px;max-width:34em}
+.town{width:100%;height:auto;display:block}
+nav{display:flex;gap:6px;overflow-x:auto;padding:22px 0 0}
+nav a{flex:none;text-decoration:none;color:var(--sunk);font-weight:700;padding:12px 18px;border-radius:14px 14px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.town{max-height:120px}}
+#gate{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;place-items:center;padding:20px}
+#gate form{background:var(--sun);color:var(--sunk);border-radius:24px;padding:28px;width:min(440px,100%);display:grid;gap:14px}
+#gate h2{font-size:34px}
+#gate input{background:#fff;color:#1c1b2e;border-color:#1c1b2e}
+#gate button{background:#1c1b2e;color:#fff}
+.who button{min-height:36px;padding:0 12px;margin-left:8px;background:transparent;color:var(--sunk);border:1.5px solid var(--sunk);font-size:13px}
+main{padding:28px 0 64px}
+section.view{display:none}section.view.on{display:block}
+.note{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.qcard{background:var(--ink);color:var(--bg);border-radius:22px;padding:28px;display:grid;gap:16px}
+.qcard .lab{font-size:14px;opacity:.75}
+.qcard h2{font-size:clamp(28px,4vw,42px)}
+.qcard button{background:var(--sun);color:var(--sunk);justify-self:start}
+.qcard textarea{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.feed{display:grid;gap:12px}
+.item{background:var(--card);border-radius:16px;padding:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink)}
+.tag{background:var(--sun);color:var(--sunk);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.item h3{font-size:22px;margin:8px 0 4px}
+.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item img{width:100%;max-height:420px;min-height:60px;object-fit:cover;border-radius:12px;margin-top:8px;display:block;background:var(--line)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:20px;align-items:start}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts button{min-height:40px;padding:0 14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.acts button.liked{border-color:var(--acc);color:var(--acc)}
+.cmts{margin-top:10px;display:grid;gap:6px}
+.cmt{font-size:15px;border-left:3px solid var(--line);padding-left:10px}
+.cform{display:flex;gap:8px}.cform button{flex:none}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 14px}
+.sec-h h2{font-size:30px}
+form.box{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chips button{flex:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mut);padding:24px;text-align:center;background:var(--card);border-radius:16px}
+.match{background:var(--sun);color:var(--sunk);border-radius:22px;padding:24px;display:grid;gap:8px;margin-bottom:24px}
+.match h2{font-size:clamp(26px,4vw,40px)}
+.chat{background:var(--card);border-radius:18px;padding:18px;margin-bottom:24px;display:grid;gap:10px}
+.chat h3{font-size:22px}
+#chatlog{max-height:340px;min-height:80px;overflow-y:auto;display:grid;gap:8px;align-content:start}
+.msg{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);justify-self:start;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.me{justify-self:end;background:var(--sun);color:var(--sunk);border-color:transparent}
+.msg small{display:block;font-size:12px;opacity:.7}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.pair{background:var(--card);border-radius:14px;padding:14px;font-size:15px}
+.pair span{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--card);border-radius:16px;padding:16px}
+.stat b{display:block;font-family:"Do Hyeon";font-size:42px;line-height:1}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rank{display:grid;gap:8px;margin-bottom:28px}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px}
+.rk .n{font-family:"Do Hyeon";font-size:28px;text-align:center}
+.rk.top .n{background:var(--sun);color:var(--sunk);border-radius:12px}
+.rk .bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.rk .bar i{display:block;height:100%;background:var(--acc)}
+.rk .pt{font-family:"Do Hyeon";font-size:24px}
+.rk small{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <div class="top"><div class="brand">D-Lounge</div><div class="who" id="who">불러오는 중…</div></div>
+  <div class="hero">
+   <div>
+    <h1>집은 따로, 이야기는 같이</h1>
+    <p>재택 기간에도 동료와 가볍게 안부를 나누는 곳. 매일 질문 하나, 매주 커피 한 잔, 소소한 인증과 수다까지.</p>
+   </div>
+   <svg class="town" viewBox="0 0 420 150" aria-hidden="true">
+    <g fill="#1c1b2e">
+     <path d="M10 150V80l45-38 45 38v70z"/><path d="M110 150V62l40-30 40 30v88z"/><path d="M200 150V88l50-42 50 42v62z"/><path d="M310 150V70l50-40 50 40v80z"/>
+    </g>
+    <g fill="#ff7a55"><rect x="32" y="96" width="20" height="18" rx="3"/><rect x="138" y="76" width="24" height="18" rx="3"/><rect x="236" y="104" width="28" height="20" rx="3"/><rect x="330" y="88" width="22" height="18" rx="3"/><rect x="368" y="88" width="22" height="18" rx="3"/></g>
+    <g fill="#ffffff"><rect x="62" y="96" width="20" height="18" rx="3"/><rect x="138" y="104" width="24" height="18" rx="3"/><rect x="350" y="118" width="20" height="32"/></g>
+    <path d="M0 150h420" stroke="#1c1b2e" stroke-width="4"/>
+   </svg>
+  </div>
+  <nav id="tabs">
+   <a href="#today">오늘의 질문</a><a href="#coffee">랜덤 커피챗</a><a href="#highlights">주간 하이라이트</a><a href="#challenge">소소한 챌린지</a><a href="#board">오늘의 메뉴</a>
+  </nav>
+ </div>
+</header>
+
+<div id="gate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="gt">
+ <form id="gform">
+  <h2 id="gt">D-Lounge에 오신 걸 환영해요</h2>
+  <div>동료들에게 보일 이름을 적고 들어와 주세요. 나중에 오른쪽 위에서 바꿀 수 있어요.</div>
+  <input id="gname" placeholder="이름 (예: 김디지)" maxlength="20" required autocomplete="name">
+  <button type="submit">입장하기</button>
+ </form>
+</div>
+
+<main class="wrap">
+ <div class="note hidden" id="status"></div>
+
+ <section class="view" id="v-today">
+  <div class="grid2">
+   <div class="qcard">
+    <div class="lab" id="qdate"></div>
+    <h2 id="qtext">오늘의 질문을 불러오는 중이에요</h2>
+    <div class="lab" id="qsrc"></div>
+    <button id="qgen" class="hidden">오늘의 질문 열기</button>
+    <form id="aform" class="hidden" style="display:grid;gap:10px">
+     <textarea id="atext" placeholder="편하게 한두 줄 남겨주세요" maxlength="500"></textarea>
+     <button type="submit">답하기</button>
+    </form>
+   </div>
+   <div>
+    <div class="sec-h"><h2>오늘의 답변</h2><span class="mut" id="acount"></span></div>
+    <div class="feed" id="answers"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-coffee">
+  <div class="match" id="mymatch"><h2>오늘의 커피챗</h2><div>참여 신청하면 매일 다른 팀 동료와 새로 짝이 정해져요.</div></div>
+  <div class="chat hidden" id="chatbox">
+   <h3 id="chattitle">대화방</h3>
+   <div id="chatlog" aria-live="polite"></div>
+   <form class="cform" id="chatform"><input id="chatin" placeholder="메시지를 입력하세요" maxlength="300" autocomplete="off"><button type="submit">보내기</button></form>
+   <div class="mut">오늘의 짝(또는 같은 조)끼리만 볼 수 있는 대화방이에요. 내일은 새 짝과 새 대화방이 열려요.</div>
+  </div>
+  <div class="grid2">
+   <form class="box" id="cform">
+    <h3 style="font-size:24px">커피챗 참여 정보</h3>
+    <input id="cteam" placeholder="소속 팀 (예: 미디어컨설팅1팀)" maxlength="40">
+    <input id="cintro" placeholder="한 줄 소개 · 요즘 관심사" maxlength="80">
+    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="con" style="width:22px;min-height:22px" checked> 매일 커피챗 매칭에 참여할게요</label>
+    <button type="submit">저장</button>
+    <div class="mut">짝은 참여자 명단으로 매일 자정에 새로 정해지고, 가능하면 다른 팀끼리 이어져요. 홀수면 한 조는 셋이 돼요.</div>
+   </form>
+   <div>
+    <div class="sec-h"><h2>오늘의 매칭표</h2><span class="mut" id="ccount"></span></div>
+    <div class="pairs" id="pairs"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-highlights">
+  <div class="sec-h"><h2 id="hweek">이번 주 하이라이트</h2></div>
+  <div class="stats" id="stats"></div>
+  <div class="sec-h"><h2>이번 주 활동 랭커</h2><span class="mut">글 3점 · 답변 2점 · 댓글 1점 · 받은 좋아요 1점</span></div>
+  <div class="rank" id="rank"></div>
+  <div class="sec-h"><h2>반응이 가장 뜨거웠던 글</h2></div>
+  <div class="feed" id="hl"></div>
+ </section>
+
+ <section class="view" id="v-challenge">
+  <div class="chips" id="chs"></div>
+  <form class="box" id="chform">
+   <h3 style="font-size:24px" id="chtitle"></h3>
+   <div class="mut" id="chdesc"></div>
+   <input type="file" id="chimg" accept="image/*">
+   <input id="chtext" placeholder="한 줄 설명" maxlength="200">
+   <button type="submit">인증하기</button>
+  </form>
+  <div class="gal" id="chlist"></div>
+ </section>
+
+ <section class="view" id="v-board">
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
+   <form class="box" id="bform" style="align-self:start">
+    <h3 style="font-size:24px">오늘 먹은 점심 올리기</h3>
+    <label class="mut" for="bimg">점심 사진</label>
+    <input type="file" id="bimg" accept="image/*">
+    <select id="bcat" aria-label="종류"></select>
+    <input id="btitle" placeholder="메뉴 이름 (예: 김치찌개)" maxlength="80">
+    <textarea id="bbody" placeholder="한 줄 후기, 배달·외식이면 가게 이름도 좋아요" maxlength="1000"></textarea>
+    <button type="submit">올리기</button>
+   </form>
+   <div>
+    <div class="chips" id="bchips"></div>
+    <div class="feed" id="blist"></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== 여기에 Firebase 콘솔의 웹 앱 설정값을 붙여넣으세요 ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAEfe-9U_WhKE1K5pA9_07WZX-vEock_us",
+  authDomain: "d-lounge-466e1.firebaseapp.com",
+  projectId: "d-lounge-466e1",
+  appId: "1:1082689167643:web:40b0ae9d0ccfdbdb9ff3be"
+};
+/* ============================================================ */
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=new Date();const today=dkey(now);
+const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+const monTs=mon.getTime();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'방금';if(m<60)return m+'분 전';if(m<1440)return Math.round(m/60)+'시간 전';const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}일`};
+
+const BANK=['요즘 퇴근 후 가장 기다려지는 순간은?','재택하면서 새로 생긴 나만의 루틴이 있다면?','지금 책상 위에서 가장 아끼는 물건은?','어린 시절 꿈이 무엇이었나요?','최근에 산 것 중 만족도 1위는?','점심 메뉴 고민 끝! 요즘 최애 메뉴는?','이번 주말에 꼭 하고 싶은 한 가지는?','요즘 반복 재생하는 노래가 있나요?','올해 가장 잘했다 싶은 선택은?','지금 당장 떠날 수 있다면 어디로?','동료들에게 추천하고 싶은 작은 습관은?','재택 중 가장 웃겼던 순간은?','올겨울 꼭 먹어야 하는 음식은?','연말에 가장 기대되는 일은?','요즘 나를 웃게 하는 작은 것은?'];
+const CH=[{id:'desk',t:'책상 인증',d:'오늘 내 재택 책상, 있는 그대로 보여주세요.'},{id:'walk',t:'산책 인증',d:'점심이나 퇴근 후 걸은 길, 만난 풍경을 공유해요.'},{id:'kid',t:'어린 시절 사진 공개',d:'누군지 맞혀보는 재미! 어릴 적 사진을 올려주세요.'},{id:'pet',t:'재택 동료(반려동물·식물)',d:'옆에서 같이 일하는 친구를 소개해요.'},{id:'heal',t:'치유(병원·힐링·운동)',d:'병원 다녀온 날, 나만의 힐링 시간, 오늘 한 운동까지. 나를 돌본 순간을 나눠요. 진료 기록처럼 민감한 정보는 빼고 올려주세요.'},{id:'etc',t:'기타',d:'위 챌린지에 없는 소소한 일상 인증이라면 무엇이든 좋아요.'}];
+const CATS=['집밥','배달','외식','간편식','기타'];
+
+const S={members:{},posts:[],comments:[],answers:[],likes:{},coffee:[],daily:{},me:null,names:{},canWrite:true,cat:'오늘',ch:'desk'};
+let db=null;
+
+const status=(m)=>{const e=$('status');e.textContent=m||'';e.classList.toggle('hidden',!m)};
+const nm=id=>S.members[id]?.name||S.names[id]||'동료';
+const gate=on=>{$('gate').classList.toggle('hidden',!on);if(on){const i=$('gname');if(!i.value)i.value=S.members[S.me]?.name||'';setTimeout(()=>i.focus(),0)}};
+const who=()=>{const w=$('who');w.textContent='';if(!S.me)return;const n=S.members[S.me]?.name;w.append((n||'나')+' 님, 반가워요');if(db){const b=document.createElement('button');b.type='button';b.textContent=n?'이름 변경':'이름 등록';b.onclick=()=>gate(true);w.append(b)}};
+const mine=a=>a&&a===S.me;
+
+const views=['today','coffee','highlights','challenge','board'];
+const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'today';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))};
+addEventListener('hashchange',route);route();
+
+$('qdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 오늘의 질문`;
+$('hweek').textContent=`이번 주 하이라이트 · ${mon.getMonth()+1}월 ${mon.getDate()}일 주`;
+$('bcat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+const drawChips=()=>{
+ $('bchips').innerHTML=['오늘','전체',...CATS].map(c=>`<button type="button" data-c="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join('');
+ $('chs').innerHTML=CH.map(c=>`<button type="button" data-ch="${c.id}" aria-pressed="${S.ch===c.id}">${c.t}</button>`).join('');
+ const c=CH.find(x=>x.id===S.ch);$('chtitle').textContent=c.t;$('chdesc').textContent=c.d;
+};
+drawChips();
+
+const likeCount=pid=>Object.values(S.likes).filter(m=>m&&m[pid]).length;
+const iLike=pid=>!!(S.likes[S.me]||{})[pid];
+const cmtsOf=pid=>S.comments.filter(c=>c.post===pid).sort((a,b)=>a.ts-b.ts);
+
+const photoCache={},photoPending=new Set(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const hydrate=()=>document.querySelectorAll('img[data-photo]').forEach(im=>{
+ const id=im.dataset.photo;
+ if(photoCache[id]){if(im.getAttribute('src')!==photoCache[id])im.src=photoCache[id];return}
+ if(photoPending.has(id)||!db)return;photoPending.add(id);
+ db.doc('photos/'+id).get().then(s=>{if(s.exists){photoCache[id]=s.data().data;document.querySelectorAll(`img[data-photo="${id}"]`).forEach(x=>x.src=photoCache[id])}}).catch(()=>{}).finally(()=>photoPending.delete(id));
+});
+const pickPhoto=async inp=>{
+ const f=inp.files?.[0];if(!f)return null;
+ let bmp;try{bmp=await createImageBitmap(f)}catch(x){throw{code:'badimg'}}
+ let max=1000,q=.72,url='';
+ for(let i=0;i<5;i++){const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*sc));c.height=Math.max(1,Math.round(bmp.height*sc));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);url=c.toDataURL('image/jpeg',q);if(url.length<700000)break;max*=.75;q=Math.max(.4,q-.08)}
+ if(url.length>=900000)throw{code:'badimg'};
+ return url;
+};
+const postHTML=p=>{
+ const cs=cmtsOf(p.id);const tag=p.kind==='challenge'?(CH.find(c=>c.id===p.ch)?.t||'챌린지'):p.cat;
+ return `<article class="item" data-p="${esc(p.id)}">
+ <div class="meta"><span class="tag">${esc(tag)}</span><b>${esc(nm(p.author))}</b><span>${ago(p.ts)}</span></div>
+ ${p.title?`<h3>${esc(p.title)}</h3>`:''}
+ ${p.hasImg?`<img data-photo="${esc(p.id)}" src="${photoCache[p.id]||BLANK}" alt="${esc(p.title||p.body||'사진')}" loading="lazy">`:''}
+ ${p.body?`<p>${esc(p.body)}</p>`:''}
+ <div class="acts"><button type="button" data-like="${esc(p.id)}" class="${iLike(p.id)?'liked':''}" aria-pressed="${iLike(p.id)}">♥ 좋아요 ${likeCount(p.id)}</button>
+ <button type="button" data-open="${esc(p.id)}">댓글 ${cs.length}</button>
+ ${mine(p.author)?`<button type="button" data-del="posts/${esc(p.id)}">삭제</button>`:''}</div>
+ <div class="cmts">${cs.map(c=>`<div class="cmt"><b>${esc(nm(c.author))}</b> ${esc(c.text)} <span class="mut">${ago(c.ts)}</span>${mine(c.author)?` <a href="#" data-del="comments/${esc(c.id)}" class="mut">삭제</a>`:''}</div>`).join('')}
+ <form class="cform" data-c="${esc(p.id)}"><input id="c-${esc(p.id)}" placeholder="댓글을 남겨보세요" maxlength="300"><button type="submit">등록</button></form></div>
+ </article>`;
+};
+
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const pairsFor=()=>{
+ const ppl=S.coffee.filter(c=>c.on).sort((a,b)=>hash(today+a.id)-hash(today+b.id));
+ const left=[...ppl],out=[];
+ while(left.length>1){const a=left.shift();let j=left.findIndex(b=>(b.team||'').trim()!==(a.team||'').trim());if(j<0)j=0;out.push([a,left.splice(j,1)[0]])}
+ if(left.length){if(out.length)out[out.length-1].push(left[0]);else out.push([left[0]])}
+ return out;
+};
+
+/* coffee-chat room: only the matched group can read/write (room id contains their uids) */
+let chatRoom=null,chatUnsub=null,chatMsgs=[],chatPeers=[];
+const drawChat=()=>{
+ const log=$('chatlog');if(!log)return;
+ const near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+ $('chattitle').textContent=chatPeers.length?`${chatPeers.map(nm).join(', ')} 님과의 대화방`:'대화방';
+ log.innerHTML=chatMsgs.length?chatMsgs.map(m=>`<div class="msg${mine(m.author)?' me':''}"><small>${mine(m.author)?'나':esc(nm(m.author))} · ${ago(m.ts)}</small>${esc(m.text)}</div>`).join(''):'<div class="mut">첫 인사를 건네보세요 ☕</div>';
+ if(near)log.scrollTop=log.scrollHeight;
+};
+const syncChat=myg=>{
+ const ok=!!(db&&myg&&myg.length>1);
+ $('chatbox').classList.toggle('hidden',!ok);
+ if(!ok){if(chatUnsub){chatUnsub();chatUnsub=null}chatRoom=null;chatMsgs=[];chatPeers=[];return}
+ chatPeers=myg.filter(p=>p.id!==S.me).map(p=>p.id);
+ const room=today+'_'+myg.map(p=>p.id).sort().join('_');
+ if(room===chatRoom){drawChat();return}
+ if(chatUnsub)chatUnsub();
+ chatRoom=room;chatMsgs=[];drawChat();$('chatlog').scrollTop=0;
+ chatUnsub=db.collection('chats/'+room+'/messages').onSnapshot(s=>{chatMsgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);const l=$('chatlog');drawChat();if(l)l.scrollTop=l.scrollHeight},()=>status('대화를 불러오지 못했어요.'));
+};
+function render(){
+ const keep={};document.querySelectorAll('input[id^="c-"]').forEach(i=>{if(i.value)keep[i.id]=i.value});
+ const ae=document.activeElement,aid=ae?.id?.startsWith('c-')?ae.id:null,sel=aid?[ae.selectionStart,ae.selectionEnd]:null;
+ draw();hydrate();
+ for(const k in keep){const i=$(k);if(i)i.value=keep[k]}
+ if(aid){const i=$(aid);if(i){i.focus();try{i.setSelectionRange(...sel)}catch(x){}}}
+}
+function draw(){
+ who();
+ if(S.mLoaded&&S.me&&db&&!S.members[S.me]&&$('gate').classList.contains('hidden')&&!S.gateShown){S.gateShown=1;gate(true)}
+ const d=S.daily[today];
+ if(d){$('qtext').textContent=d.q;$('qsrc').textContent='오늘의 질문';$('qgen').classList.add('hidden');$('aform').classList.toggle('hidden',!db)}
+ else if(S.loaded){$('qtext').textContent='아직 오늘의 질문이 열리지 않았어요';$('qsrc').textContent='오늘 처음 온 사람이 열어주세요.';$('qgen').classList.toggle('hidden',!db);$('aform').classList.add('hidden')}
+ const ans=S.answers.filter(a=>a.date===today).sort((a,b)=>b.ts-a.ts);
+ $('acount').textContent=ans.length?`${ans.length}명 참여`:'';
+ $('answers').innerHTML=ans.length?ans.map(a=>{const cs=cmtsOf(a.id);return `<div class="item" data-p="${esc(a.id)}"><div class="meta"><b>${esc(nm(a.author))}</b><span>${ago(a.ts)}</span>${mine(a.author)?`<a href="#" class="mut" data-del="answers/${esc(a.id)}">삭제</a>`:''}</div><p>${esc(a.text)}</p>
+ <div class="acts"><button type="button" data-like="${esc(a.id)}" class="${iLike(a.id)?'liked':''}" aria-pressed="${iLike(a.id)}">♥ 좋아요 ${likeCount(a.id)}</button><button type="button" data-open="${esc(a.id)}">댓글 ${cs.length}</button></div>
+ <div class="cmts">${cs.map(c=>`<div class="cmt"><b>${esc(nm(c.author))}</b> ${esc(c.text)} <span class="mut">${ago(c.ts)}</span>${mine(c.author)?` <a href="#" data-del="comments/${esc(c.id)}" class="mut">삭제</a>`:''}</div>`).join('')}
+ <form class="cform" data-c="${esc(a.id)}"><input id="c-${esc(a.id)}" placeholder="이 답변에 댓글 달기" maxlength="300"><button type="submit">등록</button></form></div></div>`}).join(''):'<div class="empty">첫 답변을 남겨주세요.</div>';
+
+ const pairs=pairsFor();const me=S.coffee.find(c=>c.id===S.me);
+ $('ccount').textContent=`${S.coffee.filter(c=>c.on).length}명 참여`;
+ $('pairs').innerHTML=pairs.length?pairs.map(g=>`<div class="pair">${g.map(p=>`<span><b>${esc(nm(p.id))}</b> · ${esc(p.team||'팀 미입력')}</span>`).join('')}</div>`).join(''):'<div class="empty">아직 참여자가 없어요.</div>';
+ const myg=pairs.find(g=>g.some(p=>p.id===S.me));
+ $('mymatch').innerHTML=myg&&myg.length>1?`<div>${now.getMonth()+1}월 ${now.getDate()}일 오늘의 커피챗 짝</div><h2>${myg.filter(p=>p.id!==S.me).map(p=>esc(nm(p.id))).join(', ')}</h2>${myg.filter(p=>p.id!==S.me).map(p=>`<div>${esc(p.team||'')} · ${esc(p.intro||'')}</div>`).join('')}<div style="font-size:14px">언제든 편할 때 메신저로 먼저 인사하고 가볍게 대화해 보세요. 내일은 또 새로운 짝이 기다려요.</div>`
+  :`<h2>오늘의 커피챗</h2><div>${me?.on?'짝이 될 동료를 기다리는 중이에요.':'아래에서 참여 신청하면 매일 다른 팀 동료와 새로 짝이 정해져요.'}</div>`;
+ syncChat(myg);
+ if(me&&!S.cfill){S.cfill=1;$('cteam').value=me.team||'';$('cintro').value=me.intro||'';$('con').checked=!!me.on}
+
+ const wk=S.posts.filter(p=>p.ts>=monTs);const wa=S.answers.filter(a=>a.ts>=monTs);
+ const score=p=>likeCount(p.id)*2+cmtsOf(p.id).length;
+ $('stats').innerHTML=[['이번 주 새 글',wk.length],['질문 답변',wa.length],['챌린지 인증',wk.filter(p=>p.kind==='challenge').length],['오늘 커피챗 짝',pairs.filter(g=>g.length>1).length]].map(([l,v])=>`<div class="stat"><b>${v}</b><span class="mut">${l}</span></div>`).join('');
+ const top=[...wk].sort((a,b)=>score(b)-score(a)||b.ts-a.ts).slice(0,6);
+ $('hl').innerHTML=top.length?top.map(postHTML).join(''):'<div class="empty">이번 주 첫 글의 주인공이 되어주세요.</div>';
+ const sc={},add=(id,k,v)=>{if(!id)return;const o=sc[id]||={p:0,a:0,c:0,l:0};o[k]+=v};
+ wk.forEach(p=>{add(p.author,'p',1);add(p.author,'l',likeCount(p.id))});wa.forEach(a=>{add(a.author,'a',1);add(a.author,'l',likeCount(a.id))});S.comments.filter(c=>c.ts>=monTs).forEach(c=>add(c.author,'c',1));
+ const rk=Object.entries(sc).map(([id,o])=>({id,...o,t:o.p*3+o.a*2+o.c+o.l})).filter(r=>r.t>0).sort((a,b)=>b.t-a.t).slice(0,10);const mx=rk[0]?.t||1;
+ $('rank').innerHTML=rk.length?rk.map(r=>{const n=rk.findIndex(x=>x.t===r.t)+1;return`<div class="rk${n<=3?' top':''}"><div class="n">${n}</div><div><b>${esc(nm(r.id))}</b>${r.id===S.me?' <small>(나)</small>':''}<div><small>글 ${r.p} · 답변 ${r.a} · 댓글 ${r.c} · 받은 좋아요 ${r.l}</small></div><div class="bar"><i style="width:${Math.round(r.t/mx*100)}%"></i></div></div><div class="pt">${r.t}점</div></div>`}).join(''):'<div class="empty">이번 주 첫 활동으로 1위에 올라보세요!</div>';
+
+ const cl=S.posts.filter(p=>p.kind==='challenge'&&p.ch===S.ch).sort((a,b)=>b.ts-a.ts);
+ $('chlist').innerHTML=cl.length?cl.map(postHTML).join(''):'<div class="empty">아직 인증이 없어요. 첫 번째로 올려보세요!</div>';
+
+ const t0=new Date(now);t0.setHours(0,0,0,0);const bl=S.posts.filter(p=>p.kind==='board'&&(S.cat==='전체'||(S.cat==='오늘'?p.ts>=t0.getTime():p.cat===S.cat))).sort((a,b)=>b.ts-a.ts);
+ $('blist').innerHTML=bl.length?bl.map(postHTML).join(''):'<div class="empty">오늘 점심 첫 메뉴를 올려주세요.</div>';
+}
+
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-c],[data-ch],[data-like],[data-open],[data-del]');if(!t||t.tagName==='FORM')return;
+ if(t.dataset.ch){S.ch=t.dataset.ch;drawChips();render();return}
+ if(t.dataset.c&&t.tagName==='BUTTON'){S.cat=t.dataset.c;drawChips();render();return}
+ if(t.dataset.open){$('c-'+t.dataset.open)?.focus();return}
+ if(!db)return;
+ if(t.dataset.like){const pid=t.dataset.like;const cur={...(S.likes[S.me]||{})};if(cur[pid])delete cur[pid];else cur[pid]=true;S.likes[S.me]=cur;render();try{await db.doc('likes/'+S.me).set({p:cur})}catch(x){status('좋아요를 저장하지 못했어요.')}return}
+ if(t.dataset.del){e.preventDefault();if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='정말 삭제?';setTimeout(()=>{t.dataset.arm='';t.textContent='삭제'},3000);return}try{await db.doc(t.dataset.del).delete();if(t.dataset.del.startsWith('posts/')){const pid=t.dataset.del.slice(6);if(photoCache[pid]!==undefined)delete photoCache[pid];db.doc('photos/'+pid).delete().catch(()=>{})}}catch(x){status('삭제하지 못했어요.')}}
+});
+
+const guard=fn=>async e=>{e.preventDefault();if(!db||!S.me){status('연결되지 않았어요. 잠시 후 새로고침 해주세요.');return}const b=e.target.querySelector('button[type=submit]');if(b)b.disabled=true;try{await fn(e)}catch(x){status(x?.code==='badimg'?'사진을 처리하지 못했어요. 다른 사진(JPG·PNG)으로 시도해주세요.':x?.code==='permission-denied'?'저장할 권한이 없어요. 관리자에게 문의해주세요.':'저장하지 못했어요. 잠시 후 다시 시도해주세요.')}finally{if(b)b.disabled=false}};
+
+document.addEventListener('submit',e=>{const f=e.target.closest('form.cform');if(!f)return;guard(async()=>{const pid=f.dataset.c;const i=$('c-'+pid);const text=i.value.trim();if(!text)return;await db.collection('comments').doc(uid()).set({post:pid,text,author:S.me,ts:Date.now()});i.value=''})(e)});
+
+$('aform').addEventListener('submit',guard(async()=>{const text=$('atext').value.trim();if(!text)return;await db.collection('answers').doc(uid()).set({date:today,text,author:S.me,ts:Date.now()});$('atext').value=''}));
+
+$('bform').addEventListener('submit',guard(async()=>{const title=$('btitle').value.trim(),body=$('bbody').value.trim();
+ if(!title&&!body&&!$('bimg').files?.length){status('사진, 메뉴 이름, 후기 중 하나는 넣어주세요.');return}
+ const img=await pickPhoto($('bimg'));const id=uid();
+ if(img)await db.doc('photos/'+id).set({data:img,author:S.me,ts:Date.now()});
+ await db.collection('posts').doc(id).set({kind:'board',cat:$('bcat').value,title,body,hasImg:!!img,author:S.me,ts:Date.now()});
+ $('btitle').value='';$('bbody').value='';$('bimg').value=''}));
+
+$('chform').addEventListener('submit',guard(async()=>{const body=$('chtext').value.trim();
+ if(!body&&!$('chimg').files?.length)return;
+ const img=await pickPhoto($('chimg'));const id=uid();
+ if(img)await db.doc('photos/'+id).set({data:img,author:S.me,ts:Date.now()});
+ await db.collection('posts').doc(id).set({kind:'challenge',ch:S.ch,body,hasImg:!!img,author:S.me,ts:Date.now()});
+ $('chtext').value='';$('chimg').value=''}));
+
+$('gform').addEventListener('submit',guard(async()=>{const name=$('gname').value.trim();if(!name)return;await db.doc('members/'+S.me).set({name,ts:Date.now()});gate(false)}));
+$('cform').addEventListener('submit',guard(async()=>{await db.doc('coffee/'+S.me).set({team:$('cteam').value.trim(),intro:$('cintro').value.trim(),on:$('con').checked,ts:Date.now()});status('커피챗 정보를 저장했어요.')}));
+
+$('chatform').addEventListener('submit',guard(async()=>{const t=$('chatin').value.trim();if(!t||!chatRoom)return;await db.collection('chats/'+chatRoom+'/messages').doc(uid()).set({text:t,author:S.me,ts:Date.now()});$('chatin').value='';$('chatin').focus()}));
+
+$('qgen').addEventListener('click',async()=>{
+ const b=$('qgen');b.disabled=true;b.textContent='여는 중…';
+ const recent=Object.values(S.daily).sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>d.q);
+ const pool=BANK.filter(x=>!recent.includes(x));const q=(pool.length?pool:BANK)[hash(today)%(pool.length||BANK.length)];
+ try{const ref=db.doc('daily/'+today);const cur=await ref.get();if(!cur.exists)await ref.set({q,ts:Date.now(),by:S.me})}catch(x){status('질문을 저장하지 못했어요.')}
+ b.disabled=false;b.textContent='오늘의 질문 열기';
+});
+
+/* Firestore adapter */
+const makeDb=fs=>{
+ const dw=p=>{const r=fs.doc(p);return{set:d=>r.set(d),get:()=>r.get(),delete:()=>r.delete(),onSnapshot:(ok,err)=>r.onSnapshot(ok,err)}};
+ return{doc:dw,collection:p=>({doc:id=>dw(p+'/'+id),onSnapshot:(ok,err)=>fs.collection(p).onSnapshot(ok,err)})};
+};
+
+(async()=>{
+ if(!FIREBASE_CONFIG.projectId){status('Firebase 설정값이 비어 있어요. index.html 상단의 FIREBASE_CONFIG를 채워주세요.');$('who').textContent='';return}
+ const timer=setTimeout(()=>status('데이터를 아직 불러오지 못했어요. 연결을 확인해주세요.'),10000);
+ try{
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const cred=await firebase.auth().signInAnonymously();
+  S.me=cred.user.uid;db=makeDb(firebase.firestore());
+ }catch(x){clearTimeout(timer);status('접속하지 못했어요. Firebase에서 익명 로그인이 켜져 있는지 확인해주세요.');$('who').textContent='';return}
+ const sub=(path,fn)=>db.collection(path).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);S.loaded=1}fn(s);render()},()=>{clearTimeout(timer);status('일부 데이터를 불러오지 못했어요.')});
+ const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+ db.collection('members').onSnapshot(s=>{S.members={};s.docs.forEach(d=>S.members[d.id]=d.data());if(!s.metadata.fromCache)S.mLoaded=1;render()},()=>{});
+ sub('posts',s=>S.posts=rows(s));
+ sub('comments',s=>S.comments=rows(s));
+ sub('answers',s=>S.answers=rows(s));
+ sub('coffee',s=>S.coffee=rows(s));
+ sub('daily',s=>{S.daily={};s.docs.forEach(d=>S.daily[d.id]=d.data())});
+ sub('likes',s=>{S.likes={};s.docs.forEach(d=>S.likes[d.id]=d.data()?.p||{})});
+ render();
+})();
+}
+</script>
+</body>
+</html>
